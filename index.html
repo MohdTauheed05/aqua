@@ -236,18 +236,47 @@ option{color:#08183a;background:#fff}
 #okb{position:absolute;inset:0;overflow:hidden;pointer-events:none}#okb i{position:absolute;bottom:-30px;border-radius:50%;border:1.5px solid rgba(62,230,240,.8);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7),transparent 65%);animation:rise2 2s ease-out forwards}
 @keyframes rise2{to{transform:translateY(-420px);opacity:0}}
 </style>
+<style id="v3">
+/* ===== v3: clearer glass + mobile fixes ===== */
+:root{--glass:rgba(255,255,255,.24);--gb:rgba(255,255,255,.62);--gs:0 20px 54px -18px rgba(20,60,140,.5),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 30px rgba(255,255,255,.16)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:rgba(24,44,92,.32);--gb:rgba(255,255,255,.2);--gs:0 20px 54px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 30px rgba(255,255,255,.05)}:root:not([data-theme="light"]) body{background:#050b1c}}
+:root[data-theme="dark"]{--glass:rgba(24,44,92,.32);--gb:rgba(255,255,255,.2);--gs:0 20px 54px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 30px rgba(255,255,255,.05)}
+:root[data-theme="dark"] body{background:#050b1c}
+body{background:linear-gradient(160deg,#c6ecfa 0,#d3e0ff 48%,#ecdcff 100%) fixed}
+.aurora i{opacity:.72;filter:blur(80px)}
+.aurora i:nth-child(1){background:#16d4ee}.aurora i:nth-child(2){background:#3f72ff}.aurora i:nth-child(3){background:#b08cff;opacity:.65}.aurora i:nth-child(4){background:#9ff3ff;opacity:.6}
+.sc,.list,.lw,.bk,.rv blockquote,.chip,.orb,.marq,.gl,#track .wrap,.final .wrap,#ok .card,.stats>div{-webkit-backdrop-filter:blur(30px) saturate(210%);backdrop-filter:blur(30px) saturate(210%)}
+:root{--muted:#34476a}.sc button{color:#1646c4}
+.sum{background:rgba(10,28,70,.4)}
+.hero h1{font-size:clamp(2.6rem,4.9vw,4.4rem)}.n1{left:-14%}
+header .wrap{background:rgba(10,24,58,.36)}
+footer{background:rgba(8,20,50,.46)}
+.px-row select,.bk input,.bk select,.bk textarea,.tq input{background:rgba(255,255,255,.3)}
+.hero{margin-top:-80px;padding-top:140px;min-height:100svh}
+@media(max-width:860px){
+ .wrap{padding:0 18px}section{padding:64px 0}
+ .hero{padding:118px 0 56px;min-height:0}
+ .hero h1{font-size:clamp(2.4rem,11vw,3.4rem)}
+ .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:28px}.stats>div{padding:12px 10px;border-radius:20px}.stats b{font-size:1.55rem}.stats span{font-size:.76rem;line-height:1.25;display:block}
+ .mwrap{max-width:270px;margin:30px auto 100px}
+ .note-c{min-width:0;width:max-content;max-width:250px;padding:9px 12px}
+ .n1{top:auto;bottom:-46px;left:-20px}.n2{bottom:-96px;right:-20px;left:auto}
+ .hero .row .btn{flex:1 1 100%;text-align:center}
+}
+@media(max-width:600px){.sv{grid-template-columns:1fr 1fr;gap:12px}.sc{padding:16px;border-radius:22px}.sc .g{font-size:1.6rem}.sc h3{font-size:1rem}.sc p{font-size:.85rem;line-height:1.5}.final .wrap,#track .wrap{padding:44px 20px;border-radius:30px}.bk{padding:20px}h2{font-size:clamp(1.7rem,7.5vw,2.2rem)}}
+</style>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="cur"></div><div id="ring"></div><div id="prog"></div>
 <a id="fab" hidden target="_blank" rel="noopener" aria-label="Order on WhatsApp">💬<span>Order on WhatsApp</span></a>
 <div id="ok" role="dialog" aria-modal="true" aria-labelledby="ok_h"><div class="card"><div id="okb" aria-hidden="true"></div><svg class="chk" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><h3 id="ok_h">Pickup requested!</h3><p>Your order number is</p><div class="oid" id="ok_id"></div><p>We’ll collect on <b id="ok_when"></b>. Save your order number to track it below.</p><div class="row"><a class="btn wa" id="ok_wa" hidden target="_blank" rel="noopener">Send details on WhatsApp</a><button class="btn b1" id="ok_t" type="button">Track order</button><button class="btn gl" id="ok_x" type="button">Close</button></div></div></div>
-<header><div class="wrap"><a class="brand" href="#top"><i></i>Aquaform</a>
+<header><div class="wrap"><a class="brand" href="#top"><i></i><span data-brand>Aquaform</span></a>
 <nav><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#track">Track order</a><a class="cta-s" href="#book">Schedule a pickup</a></nav></div></header>
 
 <main id="top">
 <div class="hero" id="hero"><div class="blob b-a" data-d="40"></div><div class="blob b-b" data-d="-30"></div><div id="bubs" aria-hidden="true"></div><div class="wrap">
 <div><h1 id="h1">Your Clothes. Our Care. Delivered.</h1>
-<p>We collect from your door, clean every garment with professional care, then deliver it fresh, pressed and ready to wear.</p>
+<p id="intro">We collect from your door, clean every garment with professional care, then deliver it fresh, pressed and ready to wear.</p>
 <div class="row"><a class="btn b1" href="#book">Schedule a Pickup</a><a class="btn b2" href="#services">Explore Our Services</a></div>
 <div class="stats"><div><b data-n="12">12</b><span>stages tracked</span></div><div><b data-n="4">4</b><span>simple steps</span></div><div><b data-n="12">12</b><span>care services</span></div></div></div>
 <div class="mwrap"><div class="note-c n1"><span class="ic">🚐</span><div><b>Pickup confirmed</b><small>Tomorrow, 9:00 to 12:00</small></div><em>now</em></div><div class="note-c n2"><span class="ic">🫧</span><div><b>Washing started</b><small>Order LND-10025 · sample</small></div><em>2m</em></div><svg id="mach" viewBox="0 0 400 520" role="img" aria-label="Front-loading washing machine with clothes tumbling inside">
@@ -328,7 +357,7 @@ option{color:#08183a;background:#fff}
 </main>
 
 <footer><div class="wrap">
-<div><h4>Aquaform</h4><span>Laundry &amp; dry cleaning, collected and delivered.</span></div>
+<div><h4 data-brand>Aquaform</h4><span>Laundry &amp; dry cleaning, collected and delivered.</span></div>
 <div><h4>Explore</h4><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#track">Track Order</a></div>
 <div><h4>Connect</h4><span>Contact</span><a id="fwa" hidden target="_blank" rel="noopener">WhatsApp</a><span>Instagram</span><span>Facebook</span></div>
 <div><h4>Legal</h4><a href="admin">Staff login</a><span>Privacy Policy</span><span>Terms &amp; Conditions</span></div></div></footer>
