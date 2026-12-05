@@ -56,11 +56,15 @@ $("tq").onsubmit=async e=>{e.preventDefault();$("tm").textContent="Looking up yo
  try{const r=await AQ.track($("t_id").value.trim().toUpperCase(),$("t_ph").value.trim()),k=ST.indexOf(r.status);if(k<0)throw 0;LIVE=r.id;c=k;tl();$("tm").textContent+=" · pickup "+r.date+", "+r.slot}
  catch(x){$("tm").textContent="We couldn’t find that order. Check the order number and phone."}};
 /* ---- apply settings ---- */
-function apply(s,keep){CFG=s;if(!keep||JSON.stringify(s.prices)!==JSON.stringify(P)){P=s.prices;Q=P.map(()=>0);act={}}
+function brand(s){const n=(s.name||"Aquaform").trim();document.querySelectorAll("[data-brand]").forEach(e=>e.textContent=n);
+ const t=(s.tagline||"").trim(),hd=$("h1");
+ if(t&&hd.textContent.trim().replace(/\s+/g," ")!==t){hd.textContent="";const red=matchMedia("(prefers-reduced-motion: reduce)").matches;t.split(" ").forEach((w,i)=>{const o=document.createElement("span"),x=document.createElement("span");o.className=red?"":"h1w";x.textContent=w;if(!red)x.style.animationDelay=(.1+i*.07)+"s";o.appendChild(x);hd.appendChild(o);hd.appendChild(document.createTextNode(" "))})}
+ if(s.intro)$("intro").textContent=s.intro;document.title=n+" · "+(t||"Laundry & Dry Cleaning")}
+function apply(s,keep){CFG=s;brand(s);if(!keep||JSON.stringify(s.prices)!==JSON.stringify(P)){P=s.prices;Q=P.map(()=>0);act={}}
  $("f_area").innerHTML=s.areas.map(a=>`<option${a===me.a?" selected":""}>${a}</option>`).join("");
  if(!s.slots.includes(PK.slot))PK.slot=s.slots[0]||"";
  const n=AQ.wa(s.whatsapp);$("fab").hidden=!n;$("waBtn").hidden=!n;$("fwa").hidden=!n;
- if(n){const u="https://wa.me/"+n+"?text="+encodeURIComponent("Hello Aquaform, I’d like to schedule a pickup.");$("fab").href=u;$("fwa").href=u}
+ if(n){const u="https://wa.me/"+n+"?text="+encodeURIComponent("Hello "+(s.name||"Aquaform")+", I’d like to schedule a pickup.");$("fab").href=u;$("fwa").href=u}
  chips();draw()}
 $("f_name").value=me.n||"";$("f_phone").value=me.p||"";$("f_addr").value=me.s||"";$("f_unit").value=me.u||"";
 apply(AQ_CONFIG);AQ.settings().then(s=>apply(s,true));
