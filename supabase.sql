@@ -1,0 +1,5 @@
+-- The database for this site already exists in Supabase project "aquaform-laundry-site".
+-- It uses tables aq_orders, aq_settings, aq_attempts and the password-checked functions
+-- aq_get_settings, aq_create_order, aq_track, aq_admin_login, aq_admin_orders,
+-- aq_admin_update, aq_admin_delete, aq_admin_save_settings, aq_admin_change_password.
+-- The site calls them directly with the public (publishable) key in config.js.
