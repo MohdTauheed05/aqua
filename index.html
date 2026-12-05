@@ -265,6 +265,30 @@ footer{background:rgba(8,20,50,.46)}
 }
 @media(max-width:600px){.sv{grid-template-columns:1fr 1fr;gap:12px}.sc{padding:16px;border-radius:22px}.sc .g{font-size:1.6rem}.sc h3{font-size:1rem}.sc p{font-size:.85rem;line-height:1.5}.final .wrap,#track .wrap{padding:44px 20px;border-radius:30px}.bk{padding:20px}h2{font-size:clamp(1.7rem,7.5vw,2.2rem)}}
 </style>
+<style id="v4">
+/* ===== v4: richer liquid glass everywhere ===== */
+:root{--sheen:linear-gradient(145deg,rgba(255,255,255,.5) 0,rgba(255,255,255,.12) 46%,rgba(255,255,255,.3) 100%);--rim:inset 0 1.5px 0 rgba(255,255,255,.98),inset 0 -1.5px 1px rgba(255,255,255,.45),inset 1px 0 0 rgba(255,255,255,.5),inset -1px 0 0 rgba(255,255,255,.34),inset 0 0 44px rgba(255,255,255,.22);--gs:0 24px 60px -22px rgba(20,60,140,.55),var(--rim);--blur:blur(36px) saturate(230%) brightness(1.04)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--sheen:linear-gradient(145deg,rgba(160,200,255,.22) 0,rgba(60,100,190,.07) 48%,rgba(160,200,255,.13) 100%);--rim:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 1px rgba(255,255,255,.12),inset 0 0 40px rgba(130,170,255,.09);--gs:0 24px 60px -22px rgba(0,0,0,.75),var(--rim)}}
+:root[data-theme="dark"]{--sheen:linear-gradient(145deg,rgba(160,200,255,.22) 0,rgba(60,100,190,.07) 48%,rgba(160,200,255,.13) 100%);--rim:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 1px rgba(255,255,255,.12),inset 0 0 40px rgba(130,170,255,.09);--gs:0 24px 60px -22px rgba(0,0,0,.75),var(--rim)}
+.sc,.list,.lw,.bk,.rv blockquote,.chip,.orb,.marq,.gl,#track .wrap,.final .wrap,#ok .card,.stats>div,.step,.why div,.sum,.ghost,.px-row select,.bk input,.bk select,.bk textarea,.tq input,.qty button,footer{background-image:var(--sheen)}
+.sc,.list,.lw,.bk,.rv blockquote,.chip,.orb,.marq,.gl,#track .wrap,.final .wrap,#ok .card,.stats>div,.step,.why div,.sum,.ghost,.qty button,footer{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+/* flat blocks become glass cards */
+.why{gap:18px}
+.why div{padding:24px 26px;border:1px solid var(--gb);border-radius:28px;background-color:var(--glass);box-shadow:var(--gs)}
+.steps{gap:16px;margin-top:48px}.steps::before{top:64px}
+.step{padding:26px 14px;border:1px solid var(--gb);border-radius:30px;background-color:var(--glass);box-shadow:var(--gs)}
+@media(max-width:760px){.steps{gap:14px}}
+/* hero becomes a frosted glass panel over the aurora */
+.hero{margin:-80px 12px 0;border-radius:0 0 46px 46px;background:linear-gradient(160deg,rgba(7,22,52,.84),rgba(10,42,99,.7) 55%,rgba(11,61,122,.58));border:1px solid rgba(255,255,255,.26);border-top:0;box-shadow:var(--rim),0 30px 70px -30px rgba(10,40,110,.6);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
+header .wrap{background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,.05)),rgba(10,24,58,.4);box-shadow:0 14px 44px -14px rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 0 30px rgba(255,255,255,.08)}
+/* glossy buttons */
+.b1{background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0) 52%),linear-gradient(135deg,#3ee6f0,#2f6bff)}
+.wa,#fab{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 52%),linear-gradient(135deg,#4ff08a,#1fb855)}
+.cta-s{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),#3ee6f0}
+.bk input:focus,.bk select:focus,.bk textarea:focus,.tq input:focus,.px-row select:focus{outline:0;border-color:#fff;box-shadow:0 0 0 3px rgba(62,230,240,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+.px-row:hover{background:rgba(255,255,255,.28)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:rgba(255,255,255,.82)}}
+</style>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="cur"></div><div id="ring"></div><div id="prog"></div>
