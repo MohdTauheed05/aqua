@@ -1,6 +1,10 @@
 /* Fallback settings. Once the database is connected, the Admin → Settings page overrides all of this. */
 window.AQ_CONFIG={
-name:"Aquaform Laundry & Dry Cleaning",
+supabaseUrl:"https://hizcjdptzqttkzlwbhuj.supabase.co",
+supabaseKey:"sb_publishable_gy3devyen82DKzi-8I9xEg_EEF2KUpH", /* public key, safe in the browser. Never put a service_role key here. */
+name:"Aquaform",
+tagline:"Your Clothes. Our Care. Delivered.",
+intro:"We collect from your door, clean every garment with professional care, then deliver it fresh, pressed and ready to wear.",
 whatsapp:"", /* e.g. "971501234567" (country code, no + or spaces). You can also set it in /admin */
 areas:["Al Nahda, Sharjah","Al Taawun, Sharjah","Al Majaz, Sharjah","Al Khan, Sharjah","Muwaileh, Sharjah","Rolla, Sharjah","Al Qasimia, Sharjah","Al Nahda, Dubai","Al Qusais, Dubai","Dubai Marina","Other (write in notes)"],
 slots:["9:00 – 12:00","12:00 – 15:00","15:00 – 18:00","18:00 – 21:00"],
