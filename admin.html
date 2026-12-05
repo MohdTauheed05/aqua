@@ -42,12 +42,14 @@ input,select,textarea{background:var(--glass);border:1px solid var(--gb);border-
 <div class="aur"><i></i><i></i><i></i></div>
 <div id="login"><form class="gl" id="lf"><h1>Aquaform Admin</h1><p style="margin:0;color:var(--muted)">Sign in to manage orders and settings.</p><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" required><button class="btn">Sign in</button><p class="err" id="le"></p><small id="lh" style="color:var(--muted)"></small></form></div>
 <div class="wrap" id="app" hidden>
- <div class="bar gl"><h1>🫧 Aquaform Admin</h1><span class="mode" id="mode"></span><div class="tabs"><button id="t1" class="on">Orders</button><button id="t2">Settings</button></div><button class="btn s" id="out">Sign out</button></div>
+ <div class="bar gl"><h1>🫧 <span id="aName">Aquaform</span> Admin</h1><span class="mode" id="mode"></span><div class="tabs"><button id="t1" class="on">Orders</button><button id="t2">Settings</button></div><button class="btn s" id="out">Sign out</button></div>
  <div id="v1"><div class="stats" id="stats"></div>
   <div class="tools"><div id="flt" style="display:flex;gap:6px;flex-wrap:wrap"></div><input id="q" placeholder="Search name, phone, order no…"><button class="btn s" id="rf">↻ Refresh</button><button class="btn s" id="csv">⬇ Export CSV</button></div>
   <div class="gl" id="tbl" style="overflow:hidden"></div></div>
  <div id="v2" hidden><div class="gl" style="padding:26px"><div class="f">
-  <label>Business name<input id="s_name"></label>
+  <label>Site name<input id="s_name" maxlength="80"><small>Shown in the top bar, footer, browser tab and WhatsApp message.</small></label>
+  <label>Tagline (main headline)<input id="s_tag" maxlength="120"><small>The big headline at the top of your homepage.</small></label>
+  <label>Intro text<textarea id="s_intro" rows="3" maxlength="300"></textarea><small>The short paragraph under the headline.</small></label>
   <label>WhatsApp number<input id="s_wa" inputmode="tel" placeholder="971501234567"><small>With country code, e.g. 971 50 123 4567. A WhatsApp button appears on your site as soon as you save.</small></label>
   <label>Pickup areas<textarea id="s_areas" rows="6"></textarea><small>One per line. Customers choose from this list.</small></label>
   <label>Pickup time slots<textarea id="s_slots" rows="4"></textarea><small>One per line.</small></label>
@@ -101,12 +103,12 @@ $("csv").onclick=()=>{const r=[["Order","Received","Status","Name","Phone","Area
  const b=new Blob(["\ufeff"+r.map(x=>x.map(c=>'"'+String(c??"").replace(/"/g,'""')+'"').join(",")).join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="aquaform-orders.csv";a.click()};
 /* settings */
 let PR=[];
-function fillSettings(s){$("s_name").value=s.name||"";$("s_wa").value=s.whatsapp||"";$("s_areas").value=s.areas.join("\n");$("s_slots").value=s.slots.join("\n");PR=s.prices.map(p=>[...p]);prices()}
+function fillSettings(s){$("s_name").value=s.name||"";$("s_tag").value=s.tagline||"";$("s_intro").value=s.intro||"";$("aName").textContent=s.name||"Aquaform";$("s_wa").value=s.whatsapp||"";$("s_areas").value=s.areas.join("\n");$("s_slots").value=s.slots.join("\n");PR=s.prices.map(p=>[...p]);prices()}
 function prices(){$("pt").innerHTML=PR.map((p,i)=>`<div class="pt">${p.map((v,k)=>`<input data-i="${i}" data-k="${k}" value="${esc(v)}"${k>1?' inputmode="numeric"':""}>`).join("")}<button class="btn s" data-x="${i}" style="padding:4px 12px">✕</button></div>`).join("")}
 $("pt").oninput=e=>{const i=e.target.dataset.i;if(i!=null)PR[i][e.target.dataset.k]=e.target.value};$("pt").onclick=e=>{const x=e.target.dataset.x;if(x!=null){PR.splice(x,1);prices()}};
 $("addp").onclick=()=>{PR.push(["","",0,0,48,24]);prices()};
 $("sv").onclick=async()=>{const L=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
- const s={name:$("s_name").value.trim(),whatsapp:AQ.wa($("s_wa").value),areas:L("s_areas"),slots:L("s_slots"),prices:PR.filter(p=>p[0]&&p[1]).map(p=>[p[0],p[1],+p[2]||0,+p[3]||0,+p[4]||24,+p[5]||24])};
+ const s={name:$("s_name").value.trim(),tagline:$("s_tag").value.trim(),intro:$("s_intro").value.trim(),whatsapp:AQ.wa($("s_wa").value),areas:L("s_areas"),slots:L("s_slots"),prices:PR.filter(p=>p[0]&&p[1]).map(p=>[p[0],p[1],+p[2]||0,+p[3]||0,+p[4]||24,+p[5]||24])};
  try{await AQ.saveSettings(s);$("sm").textContent="";toast(AQ.mode==="live"?"Saved. Your website is updated.":"Saved in this browser only (demo mode)")}catch(e){toast("Couldn’t save. Check your connection or sign in again.")}};
 boot();
 </script></body></html>
