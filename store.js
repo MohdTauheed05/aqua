@@ -11,8 +11,8 @@ async saveSettings(s){if(AQ.mode==="live")await AQ.rpc("aq_admin_save_settings",
 async login(pw){if(AQ.mode==="live"){try{await AQ.rpc("aq_admin_login",{pw})}catch(x){throw new Error(x.code==="locked"?"Too many attempts. Please wait 10 minutes.":x.code==="auth"?"Wrong password":x.message)}AQ.token=pw}else{if(pw!==(L("aq_pw")||"admin123")){const e=new Error("Wrong password");throw e}AQ.token="local"}sessionStorage.setItem("aq_t",AQ.token)},
 logout(){AQ.token="";sessionStorage.removeItem("aq_t")},
 async orders(){if(AQ.mode==="live")return((await AQ.rpc("aq_admin_orders",{pw:AQ.token}))||[]).map(flat);return L("aq_orders")||[]},
-async create(o){if(AQ.mode==="live"){try{await AQ.rpc("aq_create_order",{o});return}catch(e){if(e.status&&e.status<500&&e.status!==404)throw e}}
- const a=L("aq_orders")||[];a.unshift({...o,created_at:new Date().toISOString(),status:AQ.STAGES[0]});S("aq_orders",a)},
+async create(o){if(AQ.mode==="live")return AQ.rpc("aq_create_order",{o});
+ const a=L("aq_orders")||[];a.unshift({...o,created_at:new Date().toISOString(),status:AQ.STAGES[0]});S("aq_orders",a);return o.id},
 async update(id,patch){if(AQ.mode==="live")return AQ.rpc("aq_admin_update",{pw:AQ.token,p_id:id,p_status:patch.status??null,p_note:"adminNote" in patch?patch.adminNote:null});const a=L("aq_orders")||[];const o=a.find(x=>x.id===id);if(o)Object.assign(o,patch);S("aq_orders",a)},
 async remove(id){if(AQ.mode==="live")return AQ.rpc("aq_admin_delete",{pw:AQ.token,p_id:id});S("aq_orders",(L("aq_orders")||[]).filter(x=>x.id!==id))},
 async track(id,phone){if(AQ.mode==="live")return AQ.rpc("aq_track",{p_id:id,p_phone:phone});
