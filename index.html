@@ -289,10 +289,22 @@ header .wrap{background:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,25
 .px-row:hover{background:rgba(255,255,255,.28)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:rgba(255,255,255,.82)}}
 </style>
+<style id="v5">
+/* ===== location choice popup ===== */
+#lc{position:fixed;inset:0;z-index:85;display:none;place-items:center;padding:20px;background:rgba(6,16,40,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#lc.on{display:grid}
+#lc .card{position:relative;max-width:480px;width:100%;padding:32px 24px 26px;border-radius:34px;text-align:center;background-color:var(--glass);background-image:var(--sheen);border:1px solid var(--gb);box-shadow:var(--gs);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);animation:pin .5s cubic-bezier(.2,1.3,.4,1)}
+#lc h3{font-size:1.5rem}#lc p{margin:10px 0 0;color:var(--muted);font-size:.97rem}
+.lc-opts{display:grid;gap:12px;margin:20px 0 16px}
+.lc-o{display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:15px 18px;border-radius:22px;border:1px solid var(--gb);background-color:var(--glass);background-image:var(--sheen);box-shadow:var(--gs);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.lc-o:hover{transform:translateY(-2px)}.lc-o:focus-visible{outline:3px solid var(--aqua)}
+.lc-o>span{font-size:1.7rem;flex:none}.lc-o b{display:block;font-size:1rem;line-height:1.25}.lc-o small{display:block;margin-top:3px;color:var(--muted);font-size:.86rem;line-height:1.35;word-break:break-word}
+#lc .btn.gl{padding:11px 24px}
+</style>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="cur"></div><div id="ring"></div><div id="prog"></div>
 <a id="fab" hidden target="_blank" rel="noopener" aria-label="Order on WhatsApp">💬<span>Order on WhatsApp</span></a>
+<div id="lc" role="dialog" aria-modal="true" aria-labelledby="lc_h"><div class="card"><h3 id="lc_h">Which location should we use?</h3><p id="lc_p"></p><div class="lc-opts"><button class="lc-o" id="lc_a" type="button"><span id="lc_ai" aria-hidden="true">📍</span><div><b id="lc_at"></b><small id="lc_as"></small></div></button><button class="lc-o" id="lc_b" type="button"><span id="lc_bi" aria-hidden="true">🏘️</span><div><b id="lc_bt"></b><small id="lc_bs"></small></div></button></div><button class="btn gl" id="lc_x" type="button">Cancel</button></div></div>
 <div id="ok" role="dialog" aria-modal="true" aria-labelledby="ok_h"><div class="card"><div id="okb" aria-hidden="true"></div><svg class="chk" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><h3 id="ok_h">Pickup requested!</h3><p>Your order number is</p><div class="oid" id="ok_id"></div><p>We’ll collect on <b id="ok_when"></b>. Save your order number to track it below.</p><div class="row"><a class="btn wa" id="ok_wa" hidden target="_blank" rel="noopener">Send details on WhatsApp</a><button class="btn b1" id="ok_t" type="button">Track order</button><button class="btn gl" id="ok_x" type="button">Close</button></div></div></div>
 <header><div class="wrap"><a class="brand" href="#top"><i></i><span data-brand>Aquaform</span></a>
 <nav><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#track">Track order</a><a class="cta-s" href="#book">Schedule a pickup</a></nav></div></header>
