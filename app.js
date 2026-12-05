@@ -29,7 +29,56 @@ function chips(){const D=days();if(!PK.date)PK.date=D[0][0];
  $("days").innerHTML=D.map(d=>`<button type="button" class="chip" data-k="date" data-v="${d[0]}" aria-pressed="${PK.date===d[0]}">${d[1]}</button>`).join("");
  $("slots").innerHTML=CFG.slots.map(s=>`<button type="button" class="chip" data-k="slot" data-v="${esc(s)}" aria-pressed="${PK.slot===s}">${s}</button>`).join("")}
 $("bf").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){PK[b.dataset.k]=b.dataset.v;chips()}});
-$("geo").onclick=()=>{const n=$("geoNote");if(!navigator.geolocation){n.textContent="Location isn’t available on this device.";return}n.textContent="Finding you…";navigator.geolocation.getCurrentPosition(p=>{GEO={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)};n.textContent="📍 Location pinned. Our driver will see it.";$("geo").classList.add("on")},()=>{n.textContent="Couldn’t get your location. Please type your address instead."},{enableHighAccuracy:true,timeout:9000})};
+/* ---- location: keep "pickup area" and "current location" in agreement ---- */
+let PINAREA="",geoBusy=false,LCX=null;
+const norm=s=>" "+String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\b(al|el|the)\b/g," ").replace(/\s+/g," ").trim()+" ";
+const otherArea=()=>(CFG.areas||[]).find(x=>/^other/i.test(x))||"";
+async function rev(lat,lng){const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
+ try{const r=await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=en&lat="+lat+"&lon="+lng,{signal:c.signal});return r.ok?await r.json():null}catch(x){return null}finally{clearTimeout(t)}}
+function parseGeo(j){if(!j||!j.address)return null;const a=j.address,
+ district=a.suburb||a.neighbourhood||a.quarter||a.city_district||a.district||a.village||"",
+ city=a.city||a.town||a.municipality||"",
+ emirate=(a.state||a.state_district||"").replace(/ Emirate$/i,""),
+ street=[a.house_number,a.road||a.pedestrian||a.footway].filter(Boolean).join(" ")||a.building||a.amenity||a.shop||a.office||"",
+ place=[district,city||emirate].filter((v,i,r)=>v&&r.indexOf(v)===i);
+ return{text:[street,...place].filter(Boolean).join(", "),hay:norm([district,city,emirate,a.county,a.road].filter(Boolean).join(" "))}}
+function matchArea(g){if(!g)return"";let best="";
+ for(const o of CFG.areas||[]){if(/^other/i.test(o))continue;const p=o.split(",").map(norm),n=p[0],c=p[1];
+  if(n.trim()&&g.hay.includes(n)&&(!c||g.hay.includes(c))){best=o;break}}return best}
+function closeLC(){$("lc").classList.remove("on");LCX=null}
+function ask(o){$("lc_p").textContent=o.text;
+ $("lc_ai").textContent=o.a.icon;$("lc_at").textContent=o.a.title;$("lc_as").textContent=o.a.sub;
+ $("lc_bi").textContent=o.b.icon;$("lc_bt").textContent=o.b.title;$("lc_bs").textContent=o.b.sub;
+ $("lc_a").onclick=()=>{closeLC();o.a.fn()};$("lc_b").onclick=()=>{closeLC();o.b.fn()};
+ LCX=()=>{closeLC();o.cancel&&o.cancel()};$("lc_x").onclick=LCX;
+ $("lc").classList.add("on");$("lc_a").focus()}
+$("lc").addEventListener("click",e=>{if(e.target.id==="lc"&&LCX)LCX()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&LCX)LCX()});
+function unpin(msgText){GEO=null;PINAREA="";$("geo").classList.remove("on");$("geoNote").textContent=msgText||""}
+function usePin(g,m,sel){const n=$("geoNote");$("geo").classList.add("on");
+ if(g){const ar=m||otherArea();if(ar&&[...$("f_area").options].some(o=>o.value===ar))$("f_area").value=ar;
+  if(g.text)$("f_addr").value=g.text;n.textContent="📍 Location pinned: "+g.text}
+ else n.textContent="📍 Location pinned. Our driver will see it.";
+ PINAREA=$("f_area").value}
+$("geo").onclick=async()=>{if(geoBusy)return;const n=$("geoNote");
+ if(!navigator.geolocation){n.textContent="Location isn’t available on this device.";return}
+ geoBusy=true;n.textContent="Finding you…";
+ navigator.geolocation.getCurrentPosition(async p=>{
+  const pin={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)};
+  n.textContent="Reading your address…";
+  const g=parseGeo(await rev(pin.lat,pin.lng)),m=matchArea(g),sel=$("f_area").value;geoBusy=false;
+  GEO=pin;
+  if(g&&m&&m===sel){usePin(g,m,sel);return}
+  ask({text:g?"You selected “"+sel+"”, but your current location looks like “"+g.text+"”. Pick the one our driver should use. We’ll update both fields to match.":"You selected “"+sel+"”. We found your GPS location but couldn’t read its address. Which should our driver use?",
+   a:{icon:"📍",title:"Use my current location",sub:g?g.text:"Exact map pin from your phone",fn:()=>usePin(g,m,sel)},
+   b:{icon:"🏘️",title:"Use the selected area",sub:sel,fn:()=>unpin("Using the selected area: "+sel+". Please add your street / building.")},
+   cancel:()=>unpin("")})},
+  ()=>{geoBusy=false;n.textContent="Couldn’t get your location. Please type your address instead."},{enableHighAccuracy:true,timeout:9000})};
+$("f_area").addEventListener("change",()=>{if(!GEO||!PINAREA||$("f_area").value===PINAREA)return;const sel=$("f_area").value,old=PINAREA;
+ ask({text:"You changed the area, but a map location is already pinned. Which should our driver use?",
+  a:{icon:"📍",title:"Keep my pinned location",sub:old,fn:()=>{$("f_area").value=old}},
+  b:{icon:"🏘️",title:"Use the selected area",sub:sel,fn:()=>unpin("Using the selected area: "+sel+". Please add your street / building.")},
+  cancel:()=>{$("f_area").value=old}})});
 const rid=()=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",a=crypto.getRandomValues(new Uint8Array(6));return[...a].map(x=>c[x%c.length]).join("")};
 function msg(d){return`*New pickup request ${d.id}*\nName: ${d.name}\nPhone: ${d.phone}\nPickup: ${d.date}, ${d.slot}\nLocation: ${d.area}, ${d.addr}${d.unit?", "+d.unit:""}${d.map?"\nMap: "+d.map:""}\n`+(d.lines.length?"Items:\n"+d.lines.map(l=>`- ${l.qty} × ${l.item} (${l.svc}) = AED ${l.qty*l.unit}`).join("\n")+`\nEstimate: AED ${d.estimate}${d.express?" (Express)":""}`:"Items: to be counted at collection")+(d.notes?"\nNotes: "+d.notes:"")}
 function build(){const v=k=>$(k).value.trim(),e=[];
