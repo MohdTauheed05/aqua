@@ -35,20 +35,30 @@ function msg(d){return`*New pickup request ${d.id}*\nName: ${d.name}\nPhone: ${d
 function build(){const v=k=>$(k).value.trim(),e=[];
  const d={name:v("f_name"),phone:v("f_phone"),area:$("f_area").value,addr:v("f_addr"),unit:v("f_unit"),date:PK.date,slot:PK.slot,notes:v("f_notes"),map:GEO?`https://www.google.com/maps?q=${GEO.lat},${GEO.lng}`:"",lines:CART.lines.map(({item,svc,qty,unit})=>({item,svc,qty,unit})),express:CART.express,tbc:CART.tbc||!CART.lines.length,estimate:CART.total};
  if(!d.name)e.push("your name");if(d.phone.replace(/\D/g,"").length<7)e.push("a valid phone number");if(!d.addr)e.push("street / building");if(!d.slot)e.push("a time slot");return{d,e}}
-async function place(wa){const{d,e}=build(),m=$("msg");m.className="";
- if(e.length){m.className="err";m.textContent="Please add: "+e.join(", ");return}
- d.id="AQ-"+rid();d.source=wa?"whatsapp":"web";
+let busy=false,SENT=null,PEND=null;
+const fp=d=>JSON.stringify([d.name,d.phone,d.area,d.addr,d.unit,d.date,d.slot,d.notes,d.map,d.lines,d.express,d.tbc,d.estimate]);
+const lock=on=>{busy=on;$("sub").disabled=on;$("waBtn").disabled=on};
+async function place(wa){if(busy)return;busy=true;
+ const{d,e}=build(),m=$("msg");m.className="";
+ if(e.length){busy=false;m.className="err";m.textContent="Please add: "+e.join(", ");return}
+ lock(true);const f=fp(d);d.source=wa?"whatsapp":"web";
+ const dup=!!SENT&&SENT.fp===f;
+ d.id=dup?SENT.id:PEND&&PEND.fp===f?PEND.id:"AQ-"+rid();PEND={fp:f,id:d.id};
  if(wa&&CFG.whatsapp)window.open("https://wa.me/"+AQ.wa(CFG.whatsapp)+"?text="+encodeURIComponent(msg(d)),"_blank");
- $("sub").disabled=true;m.textContent="Sending your request…";
- try{await AQ.create(d);try{localStorage.setItem("aq_me",JSON.stringify({n:d.name,p:d.phone,a:d.area,s:d.addr,u:d.unit}))}catch(x){}m.textContent="";done(d)}
+ if(dup){m.textContent="This request is already placed. Change the details if you want to send another one.";done(d);lock(false);return}
+ m.textContent="Sending your request…";
+ try{const id=await AQ.create(d);if(typeof id==="string"&&id)d.id=id;SENT={fp:f,id:d.id};PEND=null;
+  try{localStorage.setItem("aq_me",JSON.stringify({n:d.name,p:d.phone,a:d.area,s:d.addr,u:d.unit}))}catch(x){}
+  m.textContent="";done(d)}
  catch(x){m.className="err";m.textContent="We couldn’t send that. Please try again"+(CFG.whatsapp?" or use WhatsApp.":".")}
- $("sub").disabled=false}
+ lock(false)}
 $("bf").onsubmit=e=>{e.preventDefault();place(false)};$("waBtn").onclick=()=>place(true);
+$("bf").addEventListener("input",()=>{if(!busy&&$("msg").textContent.startsWith("This request"))$("msg").textContent=""});
 function done(d){$("ok_id").textContent=d.id;$("ok_when").textContent=d.date+", "+d.slot;
  const w=$("ok_wa");if(CFG.whatsapp){w.hidden=false;w.href="https://wa.me/"+AQ.wa(CFG.whatsapp)+"?text="+encodeURIComponent(msg(d))}else w.hidden=true;
  $("t_id").value=d.id;$("t_ph").value=d.phone;
  const B=$("okb");B.innerHTML="";for(let i=0;i<22;i++){const b=document.createElement("i"),z=6+Math.random()*16;b.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;animation-delay:${Math.random()*.6}s;animation-duration:${1.4+Math.random()*1.4}s`;B.appendChild(b)}
- $("ok").classList.add("on");Q.fill(0);$("f_notes").value="";draw()}
+ $("ok").classList.add("on")}
 $("ok_x").onclick=()=>$("ok").classList.remove("on");
 $("ok_t").onclick=()=>{$("ok").classList.remove("on");$("track").scrollIntoView();$("tq").requestSubmit()};
 /* ---- tracking lookup ---- */
